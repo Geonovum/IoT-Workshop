@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "IoT Workshop",
+  "name": "OGC SensorThings API",
   "type": "collection",
   "ignore": [
     "node_modules",

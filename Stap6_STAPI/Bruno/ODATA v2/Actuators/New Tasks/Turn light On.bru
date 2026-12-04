@@ -1,0 +1,28 @@
+meta {
+  name: Turn light On
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{Endpoint}}/Tasks
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "taskingParameters": {
+      "status": "on"
+    },
+    "TaskingCapability": {
+      "id": 1
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

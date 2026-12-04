@@ -1,0 +1,48 @@
+meta {
+  name: Light switch
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{Endpoint}}/TaskingCapabilities
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Switch living room light",
+    "description": "Turn the living room light on or off",
+    "taskingParameters": {
+      "type": "DataRecord",
+      "field": [
+        {
+          "name": "status",
+          "label": "Light status",
+          "description": "Switch the light on or off",
+          "type": "Category",
+          "constraint": {
+            "type": "AllowedTokens",
+            "value": [
+              "on",
+              "off"
+            ]
+          }
+        }
+      ]
+    },
+    "Thing": {
+      "id": 1
+    },
+    "Actuator": {
+      "id": 1
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
