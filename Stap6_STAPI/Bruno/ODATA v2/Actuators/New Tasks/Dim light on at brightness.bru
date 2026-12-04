@@ -1,7 +1,7 @@
 meta {
-  name: Dim light
+  name: Dim light on at brightness
   type: http
-  seq: 3
+  seq: 4
 }
 
 post {
@@ -13,12 +13,14 @@ post {
 body:json {
   {
     "taskingParameters": {
-      "brightness": 45
+      "status": "on",
+      "brightness": 75
     },
     "TaskingCapability": {
       "id": 2
     }
   }
+  
 }
 
 settings {

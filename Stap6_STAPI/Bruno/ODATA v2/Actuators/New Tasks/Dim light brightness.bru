@@ -1,0 +1,30 @@
+meta {
+  name: Dim light brightness
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{Endpoint}}/Tasks
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "taskingParameters": {
+      "status": "on",
+      "brightness": 75
+    },
+    "TaskingCapability": {
+      "id": 2
+    }
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

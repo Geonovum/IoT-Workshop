@@ -32,13 +32,36 @@ const int LIGHT_PIN = 8;
 
 esp_mqtt_client_handle_t mqttClient = nullptr;
 
-void callHomeAssistant(bool turnOn) {
+void callHomeAssistantDimmer(bool turnOn, int brightnessPct = -1) {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  HTTPClient http;
+  String service = turnOn ? "turn_on" : "turn_off";
+  String url = String(HA_URL) + "/api/services/light/" + service;
+
+  http.begin(url);
+  http.addHeader("Authorization", "Bearer " + String(HA_TOKEN));
+  http.addHeader("Content-Type", "application/json");
+
+  String body = "{\"entity_id\":\"light.dimmer_1_led_strip_1\"";
+  if (turnOn && brightnessPct >= 0) {
+    brightnessPct = constrain(brightnessPct, 0, 100);
+    body += ",\"brightness_pct\":" + String(brightnessPct);
+  }
+  body += "}";
+
+  int httpCode = http.POST(body);
+  Serial.printf("HA Dimmer [%s] response: %d\n", service.c_str(), httpCode);
+  http.end();
+}
+
+void callHomeAssistantStatus(bool turnOn) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   HTTPClient http;
   
   // Automatically pick "light" or "switch" domain from HA_ENTITY_ID
-  String entity = String(HA_ENTITY_ID);
+  String entity = String(HA_ENTITY_STATUS_ID);
   String domain = entity.substring(0, entity.indexOf('.'));
   String service = turnOn ? "turn_on" : "turn_off";
   
@@ -90,33 +113,53 @@ void handleTaskPayload(const char* payload, int len) {
     return;
   }
 
-  // Check "status"
+  // 1. Check for "status" (or "state" / "on")
+  bool hasPowerCmd = false;
+  bool turnOn = false;
+
   if (params["status"].is<const char*>()) {
     String status = params["status"].as<String>();
     status.toUpperCase();
-    bool turnOn = (status == "ON" || status == "TRUE" || status == "1");
-
-    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
-    Serial.println("Light set via status: " + status);
-    callHomeAssistant(turnOn);
-  }
+    turnOn = (status == "ON" || status == "TRUE" || status == "1");
+    hasPowerCmd = true;
+    Serial.println("Parsed status: " + status);
+  } 
   else if (params["state"].is<const char*>()) {
     String state = params["state"].as<String>();
     state.toUpperCase();
-    bool turnOn = (state == "ON" || state == "TRUE" || state == "1");
-
-    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
-    Serial.println("Light set via string state: " + state);
-    callHomeAssistant(turnOn);
-  }
+    turnOn = (state == "ON" || state == "TRUE" || state == "1");
+    hasPowerCmd = true;
+    Serial.println("Parsed state: " + state);
+  } 
   else if (params["on"].is<bool>()) {
-    bool isOn = params["on"].as<bool>();
+    turnOn = params["on"].as<bool>();
+    hasPowerCmd = true;
+    Serial.println(turnOn ? "Parsed on: true" : "Parsed on: false");
+  }
 
-    digitalWrite(LIGHT_PIN, isOn ? HIGH : LOW);
-    Serial.println(isOn ? "Light turned ON" : "Light turned OFF");
-    callHomeAssistant(isOn);
+  // 2. Check for "brightness" (0-100%)
+  bool hasBrightness = params["brightness"].is<int>() || params["brightness"].is<float>();
+  int brightness = -1;
+
+  if (hasBrightness) {
+    brightness = params["brightness"].as<int>();
+    if (brightness < 0 || brightness > 100) {
+      Serial.println("Invalid brightness value (expected 0-100)");
+      return;
+    }
+    Serial.printf("Parsed brightness: %d%%\n", brightness);
+  }
+
+  // 3. Execute action if either status or brightness was received
+  if (hasPowerCmd || hasBrightness) {
+    // If only brightness is sent, >0 turns the light ON and 0 turns it OFF
+    bool finalPowerState = hasPowerCmd ? turnOn : (brightness > 0);
+
+    digitalWrite(LIGHT_PIN, finalPowerState ? HIGH : LOW);
+    callHomeAssistantDimmer(finalPowerState, brightness);
   }
 }
+
 
 // --- ESP-IDF MQTT Event Callback ---
 static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_t event_id, void* event_data) {
