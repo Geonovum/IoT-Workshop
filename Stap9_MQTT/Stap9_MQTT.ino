@@ -11,21 +11,52 @@
 
 #include <WiFi.h>
 #include <ArduinoJson.h>
+#include <HTTPClient.h>
 #include "mqtt_client.h"
 #include "esp_crt_bundle.h"
 #include "../arduino_secrets.h"
 
-const char* MQTT_URI      = "wss://stapi.delathouwer.me/mqtt";
-const char* MQTT_TOPIC    = "v2.0/Tasks";
+const char* MQTT_URI = "wss://stapi.delathouwer.me/mqtt";
+const char* MQTT_TOPIC = "v2.0/Tasks";
+
+const char* HA_URL       = "http://192.168.30.30:8123";
 
 // Optional: uncomment if you add password auth to mosquitto.conf
 // const char* MQTT_USER  = "esp32";
 // const char* MQTT_PASS  = "your_password";
 
 // Adjust to match your ESP32-C3 board's LED or relay pin (GPIO 8 is onboard LED on many C3 SuperMini boards)
-const int LIGHT_PIN       = 8;
+const int LIGHT_PIN = 8;
 
 esp_mqtt_client_handle_t mqttClient = nullptr;
+
+void callHomeAssistant(bool turnOn) {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  HTTPClient http;
+  
+  // Automatically pick "light" or "switch" domain from HA_ENTITY_ID
+  String entity = String(HA_ENTITY_ID);
+  String domain = entity.substring(0, entity.indexOf('.'));
+  String service = turnOn ? "turn_on" : "turn_off";
+  
+  String url = String(HA_URL) + "/api/services/" + domain + "/" + service;
+
+  http.begin(url);
+  http.addHeader("Authorization", "Bearer " + String(HA_TOKEN));
+  http.addHeader("Content-Type", "application/json");
+
+  String body = "{\"entity_id\":\"" + entity + "\"}";
+  auto httpResponseCode = http.POST(body);
+
+  if (httpResponseCode > 0) {
+    Serial.printf("HA API [%s] response: %d\n", service.c_str(), httpResponseCode);
+  } else {
+    Serial.printf("HA API error: %s\n", http.errorToString(httpResponseCode).c_str());
+  }
+
+  http.end();
+}
 
 // --- Handle Incoming SensorThings v2.0 Task JSON ---
 void handleTaskPayload(const char* payload, int len) {
@@ -46,17 +77,31 @@ void handleTaskPayload(const char* payload, int len) {
     return;
   }
 
-  // Check common parameter keys ("state", "light", or "on")
-  if (params["state"].is<const char*>()) {
+  // Check "status" (matches {"taskingParameters":{"status":"on"}})
+  if (params["status"].is<const char*>()) {
+    String status = params["status"].as<String>();
+    status.toUpperCase();
+    bool turnOn = (status == "ON" || status == "TRUE" || status == "1");
+    
+    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
+    Serial.println("Light set via status: " + status);
+    callHomeAssistant(turnOn);
+  } 
+  else if (params["state"].is<const char*>()) {
     String state = params["state"].as<String>();
     state.toUpperCase();
-    digitalWrite(LIGHT_PIN, (state == "ON" || state == "TRUE" || state == "1") ? HIGH : LOW);
+    bool turnOn = (state == "ON" || state == "TRUE" || state == "1");
+    
+    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
     Serial.println("Light set via string state: " + state);
+    callHomeAssistant(turnOn);
   } 
   else if (params["on"].is<bool>()) {
     bool isOn = params["on"].as<bool>();
+    
     digitalWrite(LIGHT_PIN, isOn ? HIGH : LOW);
     Serial.println(isOn ? "Light turned ON" : "Light turned OFF");
+    callHomeAssistant(isOn);
   }
 }
 
@@ -93,7 +138,7 @@ static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_
 void startMqtt() {
   esp_mqtt_client_config_t mqtt_cfg = {};
   mqtt_cfg.broker.address.uri = MQTT_URI;
-  
+
   // Use ESP32's built-in root CA bundle to verify Let's Encrypt / TLS certs
   mqtt_cfg.broker.verification.crt_bundle_attach = esp_crt_bundle_attach;
 
@@ -113,7 +158,7 @@ void startMqtt() {
 void setup() {
   Serial.begin(115200);
   delay(155);
-  
+
   pinMode(LIGHT_PIN, OUTPUT);
   digitalWrite(LIGHT_PIN, LOW);
 
