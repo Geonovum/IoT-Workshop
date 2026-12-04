@@ -1,0 +1,50 @@
+meta {
+  name: Light dimmer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{Endpoint}}/TaskingCapabilities
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Dimmer living room light",
+    "description": "Dims the living room light",
+    "taskingParameters": {
+      "type": "DataRecord",
+      "field": [
+        {
+          "name": "status",
+          "label": "Light dimming",
+          "description": "Dims the light between on and off",
+          "type": "Category",
+          "uom": {
+            "symbol": "%"
+          },
+          "constraint": {
+            "type": "AllowedValues",
+            "interval": [
+              [0, 100]
+            ]
+          }
+        }
+      ]
+    },
+    "Thing": {
+      "id": 1
+    },
+    "Actuator": {
+      "id": 2
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

@@ -1,0 +1,31 @@
+meta {
+  name: licht dimmer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{Endpoint}}/Actuators
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Living room light relay",
+    "description": "Relay controlling the main living room light",
+    "encodingType": "application/pdf",
+    "metadata": "https://example.org/devices/living-room-light.pdf",
+    "properties": {
+      "protocol": "ESPHome",
+      "deviceId": "lichten-1",
+      "output": 1
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
