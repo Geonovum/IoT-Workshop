@@ -55,7 +55,7 @@ void callHomeAssistantDimmer(bool turnOn, int brightnessPct = -1) {
   http.end();
 }
 
-void callHomeAssistantStatus(bool turnOn) {
+void callHomeAssistantLamp(bool turnOn) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   HTTPClient http;
@@ -158,7 +158,7 @@ void handleTaskPayload(const char* payload, int len) {
     }
     digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
     Serial.println(turnOn ? "Status switch ON" : "Status switch OFF");
-    callHomeAssistantStatus(turnOn);
+   // callHomeAssistantLamp(turnOn);
     return;
   }
 
@@ -175,7 +175,7 @@ void handleTaskPayload(const char* payload, int len) {
       Serial.printf(", brightness %d%%", brightness);
     }
     Serial.println();
-    callHomeAssistantDimmer(finalPowerState, hasBrightness ? brightness : -1);
+   // callHomeAssistantDimmer(finalPowerState, hasBrightness ? brightness : -1);
     return;
   }
 
