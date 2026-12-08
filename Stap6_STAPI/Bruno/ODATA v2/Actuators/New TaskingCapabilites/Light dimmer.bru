@@ -4,32 +4,38 @@ meta {
   seq: 2
 }
 
-post {
-  url: {{Endpoint}}/TaskingCapabilities
+get {
+  url: {{Endpoint}}/TaskingCapabilities(2)
   body: json
   auth: inherit
 }
 
 body:json {
   {
-    "name": "Dimmer living room light",
-    "description": "Dims the living room light",
+    "name": "Dimmable Light",
+    "description": "Controls power state (on/off) and brightness (0-100%)",
     "taskingParameters": {
       "type": "DataRecord",
       "field": [
         {
           "name": "status",
-          "label": "Light dimming",
-          "description": "Dims the light between on and off",
           "type": "Category",
+          "label": "Power State",
+          "constraint": {
+            "type": "AllowedTokens",
+            "value": ["on", "off"]
+          }
+        },
+        {
+          "name": "brightness",
+          "type": "Quantity",
+          "label": "Brightness Level",
           "uom": {
             "symbol": "%"
           },
           "constraint": {
             "type": "AllowedValues",
-            "interval": [
-              [0, 100]
-            ]
+            "interval": [[0, 100]]
           }
         }
       ]
