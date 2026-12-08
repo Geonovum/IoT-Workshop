@@ -51,6 +51,7 @@ void transmitValue(float value, char* UoM, uint datastreamId);
 //#include "RCWL-1604.h"  // Distance measurement ✅
 //#include "SEN-0564.h"   // CO measurement ✅
 //#include "TTP-223B.h"   // Capacitive touch ✅
+#include "Dummy.h"        // Dummy 
 
 /**
  * Setup function - runs once at startup
