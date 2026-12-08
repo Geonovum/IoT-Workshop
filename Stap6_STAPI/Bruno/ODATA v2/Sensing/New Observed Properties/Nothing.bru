@@ -1,0 +1,24 @@
+meta {
+  name: Nothing
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{Endpoint}}/ObservedProperties
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "State",
+    "description": "Indication of Open or Close",
+    "definition": "https://qudt.org/vocab/quantitykind/State"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
