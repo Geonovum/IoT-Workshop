@@ -1,6 +1,6 @@
 #pragma once
 
-#define SECRET_SSID "***"
+#define SECRET_SSID "***" 
 #define SECRET_PASS "***"
 
 const char* HA_TOKEN     = "**";
