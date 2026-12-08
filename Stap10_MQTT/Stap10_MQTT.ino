@@ -25,6 +25,8 @@ const char* HA_URL       = "http://192.168.30.30:8123";
 const int LIGHT_PIN = 8;
 
 #define MY_THING_ID 1
+const int STATUS_CAPABILITY_ID = 1;  // on/off switch
+const int DIMMER_CAPABILITY_ID = 2;  // dimmable light
 
 esp_mqtt_client_handle_t mqttClient = nullptr;
 
@@ -32,14 +34,16 @@ void callHomeAssistantDimmer(bool turnOn, int brightnessPct = -1) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   HTTPClient http;
+  String entity = String(HA_ENTITY_BRIGHTNESS_ID);
+  String domain = entity.substring(0, entity.indexOf('.'));
   String service = turnOn ? "turn_on" : "turn_off";
-  String url = String(HA_URL) + "/api/services/light/" + service;
+  String url = String(HA_URL) + "/api/services/" + domain + "/" + service;
 
   http.begin(url);
   http.addHeader("Authorization", "Bearer " + String(HA_TOKEN));
   http.addHeader("Content-Type", "application/json");
 
-  String body = "{\"entity_id\":\"light.dimmer_1_led_strip_1\"";
+  String body = "{\"entity_id\":\"" + entity + "\"";
   if (turnOn && brightnessPct >= 0) {
     brightnessPct = constrain(brightnessPct, 0, 100);
     body += ",\"brightness_pct\":" + String(brightnessPct);
@@ -92,6 +96,7 @@ void handleTaskPayload(const char* payload, int len) {
 
   // Check whether this Task belongs to our Thing
   int thingId = doc["TaskingCapability"]["Thing"]["id"] | -1;
+  int capabilityId = doc["TaskingCapability"]["id"] | -1;
 
   if (thingId != MY_THING_ID) {
     Serial.print("Ignoring task for Thing ID: ");
@@ -99,8 +104,7 @@ void handleTaskPayload(const char* payload, int len) {
     return;
   }
 
-  Serial.print("Task received for our Thing ID: ");
-  Serial.println(thingId);
+  Serial.printf("Task for Thing %d, TaskingCapability %d\n", thingId, capabilityId);
 
   // Extract tasking parameters
   JsonVariant params = doc["taskingParameters"];
@@ -146,14 +150,36 @@ void handleTaskPayload(const char* payload, int len) {
     Serial.printf("Parsed brightness: %d%%\n", brightness);
   }
 
-  // 3. Execute action if either status or brightness was received
-  if (hasPowerCmd || hasBrightness) {
-    // If only brightness is sent, >0 turns the light ON and 0 turns it OFF
-    bool finalPowerState = hasPowerCmd ? turnOn : (brightness > 0);
-
-    digitalWrite(LIGHT_PIN, finalPowerState ? HIGH : LOW);
-  //  callHomeAssistantDimmer(finalPowerState, brightness);
+  // 3. Route by TaskingCapability id
+  if (capabilityId == STATUS_CAPABILITY_ID) {
+    if (!hasPowerCmd) {
+      Serial.println("Status task has no status parameter.");
+      return;
+    }
+    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
+    Serial.println(turnOn ? "Status switch ON" : "Status switch OFF");
+    callHomeAssistantStatus(turnOn);
+    return;
   }
+
+  if (capabilityId == DIMMER_CAPABILITY_ID) {
+    if (!hasPowerCmd && !hasBrightness) {
+      Serial.println("Dimmer task has no status or brightness.");
+      return;
+    }
+    // Brightness alone: >0 turns the light ON, 0 turns it OFF
+    bool finalPowerState = hasPowerCmd ? turnOn : (brightness > 0);
+    digitalWrite(LIGHT_PIN, finalPowerState ? HIGH : LOW);
+    Serial.printf("Dimmer %s", finalPowerState ? "ON" : "OFF");
+    if (hasBrightness) {
+      Serial.printf(", brightness %d%%", brightness);
+    }
+    Serial.println();
+    callHomeAssistantDimmer(finalPowerState, hasBrightness ? brightness : -1);
+    return;
+  }
+
+  Serial.printf("Ignoring unknown TaskingCapability ID: %d\n", capabilityId);
 }
 
 
