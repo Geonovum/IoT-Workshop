@@ -21,10 +21,6 @@ const char* MQTT_TOPIC = "v2.0/Tasks?$expand=TaskingCapability($expand=Thing)";
 
 const char* HA_URL       = "http://192.168.30.30:8123";
 
-// Optional: uncomment if you add password auth to mosquitto.conf
-// const char* MQTT_USER  = "esp32";
-// const char* MQTT_PASS  = "your_password";
-
 // Adjust to match your ESP32-C3 board's LED or relay pin (GPIO 8 is onboard LED on many C3 SuperMini boards)
 const int LIGHT_PIN = 8;
 
@@ -156,7 +152,7 @@ void handleTaskPayload(const char* payload, int len) {
     bool finalPowerState = hasPowerCmd ? turnOn : (brightness > 0);
 
     digitalWrite(LIGHT_PIN, finalPowerState ? HIGH : LOW);
-    callHomeAssistantDimmer(finalPowerState, brightness);
+  //  callHomeAssistantDimmer(finalPowerState, brightness);
   }
 }
 
