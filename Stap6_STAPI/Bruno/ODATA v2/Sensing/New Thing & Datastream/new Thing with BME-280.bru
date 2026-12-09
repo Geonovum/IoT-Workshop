@@ -19,7 +19,7 @@ body:json {
       {
         "name": "Vaalserberg",
         "description": "Hoogste punt NL",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,74 +33,73 @@ body:json {
       {
         "name": "Air Temperature DS",
         "description": "Datastream for recording temperature",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Degree Celsius",
-          "symbol": "°C",
-          "definition": "https://qudt.org/vocab/unit/DEG_C"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Temperature",
+          "definition": "ObservedProperties(1)",
+          "uom": {
+            "code": "Cel",
+            "label": "Degree Celsius",
+            "symbol": "°C",
+            "href": "https://qudt.org/vocab/unit/DEG_C"
+          }
         },
         "Sensor": {
-          "name": "ADXL-345",
-          "description": "Digitale 3-axis Accelerometer",
-          "encodingType": "application/pdf",
-          "metadata": "https://www.tinytronics.nl/product_files/000256_ADXL345.pdf",
-          "Datastreams@iot.navigationLink": "https://stapi.delathouwer.me/FROST-Server/v1.1/Sensors(1)/Datastreams",
-          "MultiDatastreams@iot.navigationLink": "https://stapi.delathouwer.me/FROST-Server/v1.1/Sensors(1)/MultiDatastreams"
-        },
-        "ObservedProperty": {
-          "name": "Temperature",
-          "definition": "https://qudt.org/vocab/quantitykind/Temperature",
-          "description": "The degree or intensity of heat present in the area",
-          "Datastreams@iot.navigationLink": "https://stapi.delathouwer.me/FROST-Server/v1.1/ObservedProperties(1)/Datastreams",
-          "MultiDatastreams@iot.navigationLink": "https://stapi.delathouwer.me/FROST-Server/v1.1/ObservedProperties(1)/MultiDatastreams"
+          "id": 3
         }
       },
       {
-        "name": "Rel. Humudity DS",
-        "description": "Datastream for recording Rel. Humudity",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Percent relative humidity",
-          "symbol": "% rH",
-          "definition": "https://qudt.org/vocab/unit/PERCENT_RH"
+        "name": "Rel. Humidity DS",
+        "description": "Datastream for recording Rel. Humidity",
+        "resultType": {
+          "type": "Quantity",
+          "label": "RelativeHumidity",
+          "definition": "ObservedProperties(2)",
+          "uom": {
+            "code": "%",
+            "label": "Percent relative humidity",
+            "symbol": "% rH",
+            "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+          }
         },
         "Sensor": {
-          "@iot.id": 3
-        },
-        "ObservedProperty": {
-          "@iot.id": 2
+          "id": 3
         }
       },
       {
         "name": "Pressure DS",
         "description": "Datastream for recording Pressure",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Hectopascal",
-          "symbol": "hPa",
-          "definition": "https://qudt.org/vocab/unit/HectoPA"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Pressure",
+          "definition": "ObservedProperties(4)",
+          "uom": {
+            "code": "hPa",
+            "label": "Hectopascal",
+            "symbol": "hPa",
+            "href": "https://qudt.org/vocab/unit/HectoPA"
+          }
         },
         "Sensor": {
-          "@iot.id": 3
-        },
-        "ObservedProperty": {
-          "@iot.id": 4
+          "id": 3
         }
       },
       {
         "name": "Altitude DS",
         "description": "Datastream for recording altitude",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter",
-          "symbol": "m",
-          "definition": "https://qudt.org/vocab/unit/M"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Altitude",
+          "definition": "ObservedProperties(3)",
+          "uom": {
+            "code": "m",
+            "label": "Meter",
+            "symbol": "m",
+            "href": "https://qudt.org/vocab/unit/M"
+          }
         },
         "Sensor": {
-          "@iot.id": 3
-        },
-        "ObservedProperty": {
-          "@iot.id": 3
+          "id": 3
         }
       }
     ]

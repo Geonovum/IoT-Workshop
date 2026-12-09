@@ -19,7 +19,7 @@ body:json {
       {
         "name": "Kelder",
         "description": "Pelletroom",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,65 +33,73 @@ body:json {
       {
         "name": "Air Temperature DS",
         "description": "Datastream for recording temperature",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Degree Celsius",
-          "symbol": "°C",
-          "definition": "https://qudt.org/vocab/unit/DEG_C"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Temperature",
+          "definition": "ObservedProperties(1)",
+          "uom": {
+            "code": "Cel",
+            "label": "Degree Celsius",
+            "symbol": "°C",
+            "href": "https://qudt.org/vocab/unit/DEG_C"
+          }
         },
         "Sensor": {
-          "@iot.id": 9
-        },
-        "ObservedProperty": {
-          "@iot.id": 10
+          "id": 15
         }
       },
       {
-        "name": "Rel. Humudity DS",
-        "description": "Datastream for recording Rel. Humudity",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Percent relative humidity",
-          "symbol": "% rH",
-          "definition": "https://qudt.org/vocab/unit/PERCENT_RH"
+        "name": "Rel. Humidity DS",
+        "description": "Datastream for recording Rel. Humidity",
+        "resultType": {
+          "type": "Quantity",
+          "label": "RelativeHumidity",
+          "definition": "ObservedProperties(2)",
+          "uom": {
+            "code": "%",
+            "label": "Percent relative humidity",
+            "symbol": "% rH",
+            "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+          }
         },
         "Sensor": {
-          "@iot.id": 9
-        },
-        "ObservedProperty": {
-          "@iot.id": 11
+          "id": 15
         }
       },
       {
         "name": "Pressure DS",
         "description": "Datastream for recording Pressure",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Hectopascal",
-          "symbol": "hPa",
-          "definition": "https://qudt.org/vocab/unit/HectoPA"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Pressure",
+          "definition": "ObservedProperties(4)",
+          "uom": {
+            "code": "hPa",
+            "label": "Hectopascal",
+            "symbol": "hPa",
+            "href": "https://qudt.org/vocab/unit/HectoPA"
+          }
         },
         "Sensor": {
-          "@iot.id": 9
-        },
-        "ObservedProperty": {
-          "@iot.id": 12
+          "id": 15
         }
       },
       {
         "name": "Altitude DS",
         "description": "Datastream for recording altitude",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter",
-          "symbol": "m",
-          "definition": "https://qudt.org/vocab/unit/M"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Altitude",
+          "definition": "ObservedProperties(3)",
+          "uom": {
+            "code": "m",
+            "label": "Meter",
+            "symbol": "m",
+            "href": "https://qudt.org/vocab/unit/M"
+          }
         },
         "Sensor": {
-          "@iot.id": 9
-        },
-        "ObservedProperty": {
-          "@iot.id": 13
+          "id": 15
         }
       }
     ]

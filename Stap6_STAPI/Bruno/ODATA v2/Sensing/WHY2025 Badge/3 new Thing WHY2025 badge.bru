@@ -19,7 +19,7 @@ body:json {
       {
         "name": "Vaalserberg",
         "description": "Hoogste punt NL",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,113 +33,127 @@ body:json {
       {
         "name": "Air Temperature DS",
         "description": "Datastream for recording temperature",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Degree Celsius",
-          "symbol": "°C",
-          "definition": "https://qudt.org/vocab/unit/DEG_C"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Temperature",
+          "definition": "ObservedProperties(1)",
+          "uom": {
+            "code": "Cel",
+            "label": "Degree Celsius",
+            "symbol": "°C",
+            "href": "https://qudt.org/vocab/unit/DEG_C"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bme690SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 1
+          "id": {{bme690SensorId}}
         }
       },
       {
         "name": "Rel. Humidity DS",
         "description": "Datastream for recording relative humidity",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Percent relative humidity",
-          "symbol": "% rH",
-          "definition": "https://qudt.org/vocab/unit/PERCENT_RH"
+        "resultType": {
+          "type": "Quantity",
+          "label": "RelativeHumidity",
+          "definition": "ObservedProperties(2)",
+          "uom": {
+            "code": "%",
+            "label": "Percent relative humidity",
+            "symbol": "% rH",
+            "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bme690SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 2
+          "id": {{bme690SensorId}}
         }
       },
       {
         "name": "Pressure DS",
         "description": "Datastream for recording pressure",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Hectopascal",
-          "symbol": "hPa",
-          "definition": "https://qudt.org/vocab/unit/HectoPA"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Pressure",
+          "definition": "ObservedProperties(4)",
+          "uom": {
+            "code": "hPa",
+            "label": "Hectopascal",
+            "symbol": "hPa",
+            "href": "https://qudt.org/vocab/unit/HectoPA"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bme690SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 4
+          "id": {{bme690SensorId}}
         }
       },
       {
         "name": "Gas Resistance DS",
         "description": "Datastream for recording gas sensor resistance",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Ohm",
-          "symbol": "Ω",
-          "definition": "https://qudt.org/vocab/unit/OHM"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Resistance",
+          "definition": "ObservedProperties(16)",
+          "uom": {
+            "code": "Ohm",
+            "label": "Ohm",
+            "symbol": "Ω",
+            "href": "https://qudt.org/vocab/unit/OHM"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bme690SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 16
+          "id": {{bme690SensorId}}
         }
       },
       {
         "name": "Acceleration X DS",
         "description": "Datastream for recording acceleration along the X axis",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter per square second",
-          "symbol": "m/s²",
-          "definition": "https://qudt.org/vocab/unit/M-PER-SEC2"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Acceleration",
+          "definition": "ObservedProperties(9)",
+          "uom": {
+            "code": "m/s2",
+            "label": "Meter per square second",
+            "symbol": "m/s²",
+            "href": "https://qudt.org/vocab/unit/M-PER-SEC2"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bmi270SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 9
+          "id": {{bmi270SensorId}}
         }
       },
       {
         "name": "Acceleration Y DS",
         "description": "Datastream for recording acceleration along the Y axis",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter per square second",
-          "symbol": "m/s²",
-          "definition": "https://qudt.org/vocab/unit/M-PER-SEC2"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Acceleration",
+          "definition": "ObservedProperties(9)",
+          "uom": {
+            "code": "m/s2",
+            "label": "Meter per square second",
+            "symbol": "m/s²",
+            "href": "https://qudt.org/vocab/unit/M-PER-SEC2"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bmi270SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 9
+          "id": {{bmi270SensorId}}
         }
       },
       {
         "name": "Acceleration Z DS",
         "description": "Datastream for recording acceleration along the Z axis",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter per square second",
-          "symbol": "m/s²",
-          "definition": "https://qudt.org/vocab/unit/M-PER-SEC2"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Acceleration",
+          "definition": "ObservedProperties(9)",
+          "uom": {
+            "code": "m/s2",
+            "label": "Meter per square second",
+            "symbol": "m/s²",
+            "href": "https://qudt.org/vocab/unit/M-PER-SEC2"
+          }
         },
         "Sensor": {
-          "@iot.id": {{bmi270SensorId}}
-        },
-        "ObservedProperty": {
-          "@iot.id": 9
+          "id": {{bmi270SensorId}}
         }
       }
     ]

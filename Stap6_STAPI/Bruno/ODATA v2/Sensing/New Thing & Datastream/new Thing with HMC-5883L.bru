@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Heading DS",
         "description": "Datastream for recording heading",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Degrees",
-          "symbol": "°",
-          "definition": "https://qudt.org/vocab/unit/DEG"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Angle",
+          "definition": "ObservedProperties(10)",
+          "uom": {
+            "code": "deg",
+            "label": "Degree",
+            "symbol": "°",
+            "href": "https://qudt.org/vocab/unit/DEG"
+          }
         },
         "Sensor": {
-          "@iot.id": 4
-        },
-        "ObservedProperty": {
-          "@iot.id": 10
+          "id": 4
         }
       }
     ]

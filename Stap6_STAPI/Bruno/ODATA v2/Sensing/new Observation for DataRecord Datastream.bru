@@ -1,0 +1,27 @@
+meta {
+  name: new Observation for DataRecord Datastream
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{Endpoint}}/Datastreams(48)/Observations
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "result": {
+      "temperature": 21.5,
+      "humidity": 45.2,
+      "pressure": 1013.2,
+      "gas": 52000
+    }
+  }
+}
+
+docs {
+  Voor een Datastream met een DataRecord als resultType (de opvolger van de MultiDatastream uit SensorThings 1.1)
+  is het result een object met de veldnamen uit het resultType als sleutel.
+}

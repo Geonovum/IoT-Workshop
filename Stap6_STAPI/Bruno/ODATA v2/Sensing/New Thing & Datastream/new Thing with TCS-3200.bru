@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Color DS",
         "description": "Datastream for recording color",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Hertz",
-          "symbol": "Hz",
-          "definition": "https://qudt.org/vocab/unit/HZ"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Color",
+          "definition": "ObservedProperties(8)",
+          "uom": {
+            "code": "Hz",
+            "label": "Hertz",
+            "symbol": "Hz",
+            "href": "https://qudt.org/vocab/unit/HZ"
+          }
         },
         "Sensor": {
-          "@iot.id": 12
-        },
-        "ObservedProperty": {
-          "@iot.id": 8
+          "id": 12
         }
       }
     ]

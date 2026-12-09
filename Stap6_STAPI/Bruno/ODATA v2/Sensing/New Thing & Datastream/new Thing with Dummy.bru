@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Dummy DS",
         "description": "Datastream for recording nothing",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Meter per square second",
-          "symbol": "m/s²",
-          "definition": "https://qudt.org/vocab/unit/M-PER-SEC2"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Nothing",
+          "definition": "ObservedProperties(19)",
+          "uom": {
+            "code": "m/s2",
+            "label": "Meter per square second",
+            "symbol": "m/s²",
+            "href": "https://qudt.org/vocab/unit/M-PER-SEC2"
+          }
         },
         "Sensor": {
-          "@iot.id": 16
-        },
-        "ObservedProperty": {
-          "@iot.id": 19
+          "id": 16
         }
       }
     ]
