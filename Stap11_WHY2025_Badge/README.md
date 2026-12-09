@@ -34,8 +34,8 @@ Zelf bouwen kan ook, met ESP-IDF 5.5 en de [BadgeVMS-firmware](https://gitlab.co
 1. Formatteer een microSD-kaart als FAT32.
 2. Pak het artifact uit en kopieer de map `BADGEVMS` naar de kaart. Je krijgt dan:
    ```
-   BADGEVMS/APPS/frost_bme690.json
-   BADGEVMS/APPS/frost_bme690/frost_bme690.elf
+   BADGEVMS/APPS/ogc_sensorthingapi_2_0_sensor.json
+   BADGEVMS/APPS/ogc_sensorthingapi_2_0_sensor/frost_bme690.elf
    ```
 3. Steek de kaart in de badge en herstart hem. De app staat nu in het menu als **FROST BME690**.
 4. Controleer dat WiFi is ingesteld in de instellingen van de badge, en start de app.

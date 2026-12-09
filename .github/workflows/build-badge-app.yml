@@ -21,6 +21,8 @@ on:
 
 env:
   APP: frost_bme690
+  # BadgeHub-slug; moet gelijk zijn aan unique_identifier in manifest.json
+  SLUG: ogc_sensorthingapi_2_0_sensor
   BADGEVMS_REPO: https://gitlab.com/why2025/team-badge/firmware.git
   BADGEVMS_REF: ${{ github.event.inputs.badgevms_ref || 'main' }}
 
@@ -94,20 +96,20 @@ jobs:
         run: |
           . "$IDF_PATH/export.sh"
           out="$GITHUB_WORKSPACE/sdcard/BADGEVMS/APPS"
-          mkdir -p "$out/$APP"
-          cp "build/app_elfs/$APP.elf" "$out/$APP/$APP.elf"
-          riscv32-esp-elf-strip "$out/$APP/$APP.elf"
-          cp "sdk_apps/$APP/manifest.json" "$out/$APP.json"
+          mkdir -p "$out/$SLUG"
+          cp "build/app_elfs/$APP.elf" "$out/$SLUG/$APP.elf"
+          riscv32-esp-elf-strip "$out/$SLUG/$APP.elf"
+          cp "sdk_apps/$APP/manifest.json" "$out/$SLUG.json"
           find "$GITHUB_WORKSPACE/sdcard" -type f -exec ls -l {} \;
 
       - name: BadgeHub-pakket maken
         shell: bash
         run: |
-          # Bestanden zoals BadgeHub-projecten ze hebben: <slug>.elf, manifest.json, metadata.json, version.txt
+          # Bestanden voor het BadgeHub-project: frost_bme690.elf, manifest.json, metadata.json, version.txt
           hub="$GITHUB_WORKSPACE/badgehub"
           src="Stap11_WHY2025_Badge/badgevms_app/$APP"
           mkdir -p "$hub"
-          cp "$GITHUB_WORKSPACE/sdcard/BADGEVMS/APPS/$APP/$APP.elf" "$hub/"
+          cp "$GITHUB_WORKSPACE/sdcard/BADGEVMS/APPS/$SLUG/$APP.elf" "$hub/"
           cp "$src/manifest.json" "$src/metadata.json" "$hub/"
           python3 -c "import json; print(json.load(open('$src/manifest.json'))['version'], end='')" > "$hub/version.txt"
           ls -l "$hub"
