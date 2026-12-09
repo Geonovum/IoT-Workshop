@@ -19,91 +19,7 @@
 const char* MQTT_URI = "wss://stapi.delathouwer.me/mqtt";
 const char* MQTT_TOPIC = "v2.0/Tasks";
 
-const char* HA_URL       = "http://192.168.30.30:8123";
-
-// Optional: uncomment if you add password auth to mosquitto.conf
-// const char* MQTT_USER  = "esp32";
-// const char* MQTT_PASS  = "your_password";
-
-// Adjust to match your ESP32-C3 board's LED or relay pin (GPIO 8 is onboard LED on many C3 SuperMini boards)
-const int LIGHT_PIN = 8;
-
 esp_mqtt_client_handle_t mqttClient = nullptr;
-
-void callHomeAssistant(bool turnOn) {
-  if (WiFi.status() != WL_CONNECTED) return;
-
-  HTTPClient http;
-  
-  // Automatically pick "light" or "switch" domain from HA_ENTITY_ID
-  String entity = String(HA_ENTITY_ID);
-  String domain = entity.substring(0, entity.indexOf('.'));
-  String service = turnOn ? "turn_on" : "turn_off";
-  
-  String url = String(HA_URL) + "/api/services/" + domain + "/" + service;
-
-  http.begin(url);
-  http.addHeader("Authorization", "Bearer " + String(HA_TOKEN));
-  http.addHeader("Content-Type", "application/json");
-
-  String body = "{\"entity_id\":\"" + entity + "\"}";
-  auto httpResponseCode = http.POST(body);
-
-  if (httpResponseCode > 0) {
-    Serial.printf("HA API [%s] response: %d\n", service.c_str(), httpResponseCode);
-  } else {
-    Serial.printf("HA API error: %s\n", http.errorToString(httpResponseCode).c_str());
-  }
-
-  http.end();
-}
-
-// --- Handle Incoming SensorThings v2.0 Task JSON ---
-void handleTaskPayload(const char* payload, int len) {
-  JsonDocument doc;
-  DeserializationError error = deserializeJson(doc, payload, len);
-
-  if (error) {
-    Serial.print("JSON parse failed: ");
-    Serial.println(error.c_str());
-    return;
-  }
-
-  // FROST-Server Task JSON typically looks like:
-  // { "@iot.id": 1, "taskingParameters": { "light": "ON" } } (or boolean true/false)
-  JsonVariant params = doc["taskingParameters"];
-  if (params.isNull()) {
-    Serial.println("No taskingParameters found in message.");
-    return;
-  }
-
-  // Check "status" (matches {"taskingParameters":{"status":"on"}})
-  if (params["status"].is<const char*>()) {
-    String status = params["status"].as<String>();
-    status.toUpperCase();
-    bool turnOn = (status == "ON" || status == "TRUE" || status == "1");
-    
-    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
-    Serial.println("Light set via status: " + status);
-    callHomeAssistant(turnOn);
-  } 
-  else if (params["state"].is<const char*>()) {
-    String state = params["state"].as<String>();
-    state.toUpperCase();
-    bool turnOn = (state == "ON" || state == "TRUE" || state == "1");
-    
-    digitalWrite(LIGHT_PIN, turnOn ? HIGH : LOW);
-    Serial.println("Light set via string state: " + state);
-    callHomeAssistant(turnOn);
-  } 
-  else if (params["on"].is<bool>()) {
-    bool isOn = params["on"].as<bool>();
-    
-    digitalWrite(LIGHT_PIN, isOn ? HIGH : LOW);
-    Serial.println(isOn ? "Light turned ON" : "Light turned OFF");
-    callHomeAssistant(isOn);
-  }
-}
 
 // --- ESP-IDF MQTT Event Callback ---
 static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_t event_id, void* event_data) {
@@ -115,15 +31,16 @@ static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_
       esp_mqtt_client_subscribe(mqttClient, MQTT_TOPIC, 0);
       Serial.print("Subscribed to: ");
       Serial.println(MQTT_TOPIC);
+      digitalWrite(LED_BUILTIN, HIGH);
       break;
 
     case MQTT_EVENT_DISCONNECTED:
       Serial.println("MQTT disconnected, will auto-reconnect...");
+      digitalWrite(LED_BUILTIN, LOW);
       break;
 
     case MQTT_EVENT_DATA:
       Serial.printf("Received [%.*s]: %.*s\n", event->topic_len, event->topic, event->data_len, event->data);
-      handleTaskPayload(event->data, event->data_len);
       break;
 
     case MQTT_EVENT_ERROR:
@@ -157,10 +74,14 @@ void startMqtt() {
 
 void setup() {
   Serial.begin(115200);
-  delay(155);
+  delay(2500);
 
-  pinMode(LIGHT_PIN, OUTPUT);
-  digitalWrite(LIGHT_PIN, LOW);
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(1000);
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(1000);
+  digitalWrite(LED_BUILTIN, LOW);
 
   WiFi.begin(SECRET_SSID, SECRET_PASS);
   Serial.print("Connecting to Wi-Fi");
