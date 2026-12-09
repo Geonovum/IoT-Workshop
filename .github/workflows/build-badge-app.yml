@@ -207,6 +207,16 @@ jobs:
           python -m esptool --chip esp32p4 merge_bin -o "$out" @flash_args
           ls -l "$out"
           sha256sum "$out" | tee "$out.sha256"
+          # Ook de losse delen met flash_args: die laten de NVS-partitie (o.a. de WiFi-instellingen)
+          # met rust, terwijl het samengevoegde bestand die gaten met 0xFF overschrijft.
+          parts="$GITHUB_WORKSPACE/firmware/parts"
+          mkdir -p "$parts"
+          cp flash_args "$parts/"
+          grep -E '^0x' flash_args | while read -r addr file; do
+            mkdir -p "$parts/$(dirname "$file")"
+            cp "$file" "$parts/$file"
+          done
+          find "$parts" -type f -exec ls -l {} \;
           echo "::notice title=Firmware klaar::$(basename "$out") $(stat -c %s "$out") bytes, flash op adres 0x0"
 
       - uses: actions/upload-artifact@v4
