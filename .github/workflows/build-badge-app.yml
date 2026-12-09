@@ -80,8 +80,13 @@ jobs:
           # (symbols.yml exporteert ook hele headers, dus dit is alleen een hint.)
           grep -oE '^\s*-\s*[A-Za-z_][A-Za-z0-9_]*\s*$' badgevms/symbols.yml | sed -E 's/^\s*-\s*//; s/\s*$//' | sort -u > /tmp/exported.txt
           comm -23 /tmp/undefined.txt /tmp/exported.txt > /tmp/not_listed.txt || true
-          echo "Niet letterlijk in symbols.yml (meestal libc uit een geexporteerde header):"
+          echo "Niet in symbols.yml:"
           cat /tmp/not_listed.txt
+          if [ -s /tmp/not_listed.txt ]; then
+            echo "::warning title=Symbolen niet geexporteerd door BadgeVMS::$(tr '\n' ' ' < /tmp/not_listed.txt)"
+          else
+            echo "::notice title=Symbolen OK::Alle $(wc -l < /tmp/undefined.txt) gebruikte symbolen staan in symbols.yml"
+          fi
 
       - name: SD-kaart-map maken
         shell: bash
