@@ -58,7 +58,7 @@ jobs:
           # De component-manager in het image kan de esp_hosted-afhankelijkheid niet oplossen
           # (MissingKconfigError); een nieuwere versie wel.
           set -o pipefail
-          if ! { python -m pip install -U idf-component-manager && python -m pip show idf-component-manager && idf.py reconfigure && idf.py "build_app_$APP"; } 2>&1 | tee /tmp/build.log; then
+          if ! { python -m pip install -U "idf-component-manager~=2.2" && python -m pip show idf-component-manager && idf.py reconfigure && idf.py "build_app_$APP"; } 2>&1 | tee /tmp/build.log; then
             # Laatste regels van de log als annotatie, zodat ze ook zonder inloggen zichtbaar zijn
             set +e +o pipefail
             msg=$(grep -iE "error|fatal|undefined|no such|not found|failed" /tmp/build.log | tail -n 25 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
