@@ -450,17 +450,19 @@ int main(int argc, char *argv[]) {
     snprintf(base_url, sizeof(base_url), "https://%s", FROST_HOST_PATH);
     snprintf(thing_name, sizeof(thing_name), "WHY2025-%s", get_mac_address());
 
-    printf("[frost] start
-");
-    /* Fullscreen zoals de BadgeVMS-apps zelf, anders blijft het venster achter de launcher */
-    if (SDL_Init(SDL_INIT_VIDEO) &&
-        SDL_CreateWindowAndRenderer("FROST BME690", 720, 720, SDL_WINDOW_FULLSCREEN, &window, &renderer)) {
+    printf("[frost] start\n");
+    /* Venster (fullscreen) en renderer apart aanmaken, net als de Settings-app van BadgeVMS.
+     * SDL_CreateWindowAndRenderer faalde op de badge met "Parameter 'props' is invalid". */
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        printf("[frost] SDL_Init mislukt: %s\n", SDL_GetError());
+    } else if (!(window = SDL_CreateWindow("FROST BME690", 720, 720, SDL_WINDOW_FULLSCREEN))) {
+        printf("[frost] SDL_CreateWindow mislukt: %s\n", SDL_GetError());
+    } else if (!(renderer = SDL_CreateRenderer(window, NULL))) {
+        printf("[frost] SDL_CreateRenderer mislukt: %s\n", SDL_GetError());
+    } else {
         SDL_SetRenderScale(renderer, 2.0f, 2.0f); /* 360x360 logisch, beter leesbaar */
         set_status("Starten...");
         draw();
-    } else {
-        printf("[frost] geen scherm: %s\n", SDL_GetError());
-        renderer = NULL;
     }
 
     logf_("Thing-naam: %s", thing_name);
