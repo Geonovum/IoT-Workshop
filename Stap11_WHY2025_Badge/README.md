@@ -40,6 +40,27 @@ Zelf bouwen kan ook, met ESP-IDF 5.5 en de [BadgeVMS-firmware](https://gitlab.co
 3. Steek de kaart in de badge en herstart hem. De app staat nu in het menu als **FROST BME690**.
 4. Controleer dat WiFi is ingesteld in de instellingen van de badge, en start de app.
 
+### Installeren via USB (complete firmware)
+
+Geen microSD-kaart? Dan kun je ook een complete BadgeVMS-firmware flashen waar de app al in zit. Dit is dezelfde versie als de web-flasher installeert (badgevms-v12), met twee apps extra:
+
+- **FROST BME690**: deze app;
+- **App Manager** (van BadgeHub): daarmee installeer en verwijder je later apps via WiFi.
+
+Download het artifact **badgevms-v12-frost-firmware** uit dezelfde Actions-run en pak het uit. Sluit de badge met USB aan en zoek de COM-poort op met `python -m serial.tools.list_ports`. Daarna, in de uitgepakte map:
+
+```
+python -m pip install esptool
+cd parts
+python -m esptool --chip esp32p4 -p COM5 -b 460800 write_flash "@flash_args"
+```
+
+Vervang `COM5` door jouw poort. Na het flashen herstart de badge vanzelf.
+
+> **Wat er verloren gaat:** de interne opslag van de badge wordt opnieuw geschreven, net als bij de web-flasher. Apps die je zelf in de interne opslag had gezet, verdwijnen. De standaard-apps haalt de badge zelf weer op via de updater. Je WiFi-instellingen blijven bewaard, want die staan in een aparte partitie die met de losse delen niet wordt aangeraakt.
+
+Liever zonder Python? Open dan [esptool-js](https://espressif.github.io/esptool-js/) in Chrome of Edge, klik op **Connect** en kies de badge. Zet bij *Flash Address* `0x0`, kies het bestand `badgevms-v12-frost.bin` en klik op **Program**. Dit samengevoegde bestand wist wel je WiFi-instellingen, dus die moet je daarna opnieuw instellen.
+
 ### Werkt het niet?
 
 - **"BME690 NIET gevonden"** of de app start niet: je badge draait waarschijnlijk een oudere BadgeVMS-versie. Werk de firmware bij met de [web-flasher](https://why-prog.heplaphon.com/) (Chrome of Edge).
