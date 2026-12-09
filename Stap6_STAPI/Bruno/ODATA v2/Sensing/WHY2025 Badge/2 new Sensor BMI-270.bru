@@ -1,0 +1,29 @@
+meta {
+  name: 2 new Sensor BMI-270
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{Endpoint}}/Sensors
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "BMI-270",
+    "description": "Bosch 6-axis IMU: accelerometer & gyroscope (WHY2025 badge)",
+    "encodingType": "application/pdf",
+    "metadata": "https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/"
+  }
+}
+
+script:post-response {
+  const loc = res.getHeader("location") || "";
+  const m = loc.match(/\((\d+)\)\s*$/);
+  if (m) {
+    bru.setVar("bmi270SensorId", Number(m[1]));
+    console.log("bmi270SensorId = " + m[1]);
+  }
+}

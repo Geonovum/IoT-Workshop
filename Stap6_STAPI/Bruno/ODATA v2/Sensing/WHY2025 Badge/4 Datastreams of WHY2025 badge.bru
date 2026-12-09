@@ -1,0 +1,19 @@
+meta {
+  name: 4 Datastreams of WHY2025 badge
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{Endpoint}}/Things({{badgeThingId}})/Datastreams?$select=id,name
+  body: none
+  auth: inherit
+}
+
+params:query {
+  $select: id,name
+}
+
+docs {
+  Geeft de Datastream-id's van je badge. Zet deze in DATASTREAMS in Stap11_WHY2025_Badge/main.py.
+}

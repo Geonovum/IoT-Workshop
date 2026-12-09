@@ -1,0 +1,30 @@
+meta {
+  name: 1 new Sensor BME-690
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{Endpoint}}/Sensors
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "BME-690",
+    "description": "Bosch gas, pressure, temperature & humidity sensor (WHY2025 badge)",
+    "encodingType": "application/pdf",
+    "metadata": "https://www.bosch-sensortec.com/products/environmental-sensors/gas-sensors/bme690/"
+  }
+}
+
+script:post-response {
+  // FROST geeft de URL van het nieuwe object terug in de Location-header, bv. .../Sensors(17)
+  const loc = res.getHeader("location") || "";
+  const m = loc.match(/\((\d+)\)\s*$/);
+  if (m) {
+    bru.setVar("bme690SensorId", Number(m[1]));
+    console.log("bme690SensorId = " + m[1]);
+  }
+}

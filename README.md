@@ -22,6 +22,7 @@ Geniet van de dag samen.
 - Opzetten van een Docker webservice voor de metingen
 - Thing laten meten en meeting versturen
 - Kijken naar al onze data
+- Bonus: de WHY2025 badge als Thing ([Stap 11](Stap11_WHY2025_Badge/README.md))
 - Gast spreker (14:30)
 - Conclusie
 
