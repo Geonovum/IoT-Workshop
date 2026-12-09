@@ -13,10 +13,10 @@ Server: `https://stapi.delathouwer.me/FROST-Server/v2.0`
 
 ## 1. MicroPython op de badge
 
-Zet MicroPython op je badge. Gebruik daarvoor de [MicroPython-port voor de WHY2025 badge](https://codeberg.org/Peetz0r/micropython-why2025-badge). Kopieer daarna `main.py` en `sensors.py` naar de badge, bijvoorbeeld met `mpremote` of Thonny:
+Zet MicroPython op je badge. Gebruik daarvoor de [MicroPython-port voor de WHY2025 badge](https://codeberg.org/Peetz0r/micropython-why2025-badge). Kopieer daarna `main.py`, `sensors.py` en `bme690.py` naar de badge, bijvoorbeeld met `mpremote` of Thonny:
 
 ```
-mpremote cp main.py sensors.py :
+mpremote cp main.py sensors.py bme690.py :
 ```
 
 Vul in `main.py` je WiFi-naam en -wachtwoord in en start de badge opnieuw. Op de seriële console zie je het **MAC-adres** van de badge. Dat heb je zo nodig.
@@ -52,11 +52,15 @@ Kopieer `main.py` opnieuw naar de badge. In de console zie je nu regels zoals:
 
 `201` betekent dat de meting is opgeslagen. Controleer het in Bruno met `GET {{Endpoint}}/Datastreams(101)/Observations`.
 
-## 4. Echte metingen
+## 4. De sensoren
 
-`sensors.py` stuurt eerst **dummywaarden**, net als `Dummy.h` in Stap 7. Zo weet je dat WiFi en de server werken voordat je met de sensoren aan de slag gaat.
+**BME690**: `bme690.py` is een MicroPython-driver voor de BME690, omgezet uit de officiële [Bosch BME690 SensorAPI](https://github.com/boschsensortec/BME690_SensorAPI). Hij zoekt de sensor zelf op adres 0x76 of 0x77 en doet bij elke `read()` één meting van temperatuur (°C), luchtvochtigheid (% rH), luchtdruk (hPa) en gasweerstand (Ohm). Zolang de gas-heater nog niet stabiel is, is de gaswaarde `None` en wordt hij niet verstuurd.
 
-Daarna vul je `read_environment()` en `read_motion()` in met echte uitleescode en zet je `USE_DUMMY = False`. Met `sensors.scan_i2c(i2c)` kun je controleren of de sensoren op de I2C-bus gevonden worden. De BME690 zit op adres 0x76/0x77, de BMI270 op 0x68/0x69. Hoe je ze uitleest, wordt uitgelegd in de WHY2025-talk [Getting Started: Reading Bosch Sensor Data on the Badge with MicroPython](https://media.ccc.de/v/why2025-280-getting-started-reading-bosch-sensor-data-on-the-badge-with-micropython).
+Wordt de BME690 niet gevonden? Kijk dan met `sensors.scan_i2c()` welke adressen er op de bus zitten. Staat 0x76 of 0x77 er niet bij, vul dan in `sensors.py` bij `I2C_ID`, `SDA_PIN` en `SCL_PIN` de interne I2C-bus van de badge in. Die vind je in het [schema van de badge](https://github.com/badgeteam/why2025-hardware). Wil je eerst alleen WiFi en de server testen, zet dan `USE_DUMMY_ENVIRONMENT = True`.
+
+> De gasweerstand is een ruwe waarde: hoe lager, hoe meer vluchtige stoffen (VOC's) in de lucht. Na het aanzetten heeft de sensor een tijdje nodig om stabiel te worden.
+
+**BMI270**: de versnellingssensor stuurt nog **dummywaarden** (`USE_DUMMY_MOTION = True`), net als `Dummy.h` in Stap 7. Vul `read_motion()` zelf in. Hoe je de BMI270 uitleest, wordt uitgelegd in de WHY2025-talk [Getting Started: Reading Bosch Sensor Data on the Badge with MicroPython](https://media.ccc.de/v/why2025-280-getting-started-reading-bosch-sensor-data-on-the-badge-with-micropython).
 
 ## Problemen?
 

@@ -84,7 +84,7 @@ def main():
 
         for key, value in values.items():
             ds_id = DATASTREAMS.get(key)
-            if ds_id is not None:
+            if ds_id is not None and value is not None:
                 transmit_value(value, ds_id)
 
         time.sleep(INTERVAL_S)
