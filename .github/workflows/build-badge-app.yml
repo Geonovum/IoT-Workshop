@@ -55,6 +55,10 @@ jobs:
         working-directory: /badgevms
         run: |
           . "$IDF_PATH/export.sh"
+          # De component-manager in het image kan de esp_hosted-afhankelijkheid niet oplossen
+          # (MissingKconfigError); een nieuwere versie wel.
+          python -m pip install -q -U idf-component-manager
+          python -m pip show idf-component-manager | grep -i '^version'
           set -o pipefail
           if ! { idf.py reconfigure && idf.py "build_app_$APP"; } 2>&1 | tee /tmp/build.log; then
             # Laatste regels van de log als annotatie, zodat ze ook zonder inloggen zichtbaar zijn
