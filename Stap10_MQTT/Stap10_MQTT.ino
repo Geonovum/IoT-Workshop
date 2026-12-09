@@ -193,10 +193,12 @@ static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_
       esp_mqtt_client_subscribe(mqttClient, MQTT_TOPIC, 0);
       Serial.print("Subscribed to: ");
       Serial.println(MQTT_TOPIC);
+      digitalWrite(USER_LED, LOW);
       break;
 
     case MQTT_EVENT_DISCONNECTED:
       Serial.println("MQTT disconnected, will auto-reconnect...");
+      digitalWrite(USER_LED, HIGH);
       break;
 
     case MQTT_EVENT_DATA:
@@ -238,7 +240,7 @@ void setup() {
   delay(155);
 
   pinMode(USER_LED, OUTPUT);
-  digitalWrite(USER_LED, LOW);
+  digitalWrite(USER_LED, HIGH);
 
   WiFi.begin(SECRET_SSID, SECRET_PASS);
   Serial.print("Connecting to Wi-Fi");
