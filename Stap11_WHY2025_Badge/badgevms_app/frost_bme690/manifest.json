@@ -2,7 +2,7 @@
     "unique_identifier": "ogc_sensorthingapi_2_0_sensor",
     "name": "FROST BME690",
     "author": "Geonovum IoT Workshop",
-    "version": "2",
+    "version": "3",
     "interpreter": "",
     "metadata_file": "",
     "binary_path": "frost_bme690.elf",
