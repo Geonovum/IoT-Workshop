@@ -1,0 +1,17 @@
+{
+  "git_url": "https://github.com/Geonovum/IoT-Workshop",
+  "name": "FROST BME690",
+  "description": "Sends the BME690 readings of the WHY2025 badge (temperature, humidity, pressure, gas resistance) and the badge orientation to a SensorThings API 2.0 (FROST) server. Made for the Geonovum IoT workshop.\n\nOn start the app connects to the WiFi from the badge settings, finds or creates the Sensor \"BME-690\" and a Thing \"WHY2025-<MAC>\" with Datastreams, and posts a measurement every minute. Press ESC to quit.\n\nServer: https://stapi.delathouwer.me/FROST-Server/v2.0",
+  "categories": [
+    "Data"
+  ],
+  "author": "Geonovum IoT Workshop",
+  "badges": [
+    "why2025"
+  ],
+  "application": [
+    {
+      "executable": "frost_bme690.elf"
+    }
+  ]
+}

@@ -100,7 +100,24 @@ jobs:
           cp "sdk_apps/$APP/manifest.json" "$out/$APP.json"
           find "$GITHUB_WORKSPACE/sdcard" -type f -exec ls -l {} \;
 
+      - name: BadgeHub-pakket maken
+        shell: bash
+        run: |
+          # Bestanden zoals BadgeHub-projecten ze hebben: <slug>.elf, manifest.json, metadata.json, version.txt
+          hub="$GITHUB_WORKSPACE/badgehub"
+          src="Stap11_WHY2025_Badge/badgevms_app/$APP"
+          mkdir -p "$hub"
+          cp "$GITHUB_WORKSPACE/sdcard/BADGEVMS/APPS/$APP/$APP.elf" "$hub/"
+          cp "$src/manifest.json" "$src/metadata.json" "$hub/"
+          python3 -c "import json; print(json.load(open('$src/manifest.json'))['version'], end='')" > "$hub/version.txt"
+          ls -l "$hub"
+
       - uses: actions/upload-artifact@v4
         with:
           name: frost_bme690-sdcard
           path: sdcard/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frost_bme690-badgehub
+          path: badgehub/
