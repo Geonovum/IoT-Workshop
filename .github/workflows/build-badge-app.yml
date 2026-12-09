@@ -1,7 +1,9 @@
 # Bouwt de native BadgeVMS-app voor de WHY2025 badge (Stap 11).
 #
 # Het resultaat is een artifact "frost_bme690-sdcard" met de map BADGEVMS die je
-# zo op de microSD-kaart van de badge kunt zetten.
+# zo op de microSD-kaart van de badge kunt zetten, en een artifact
+# "badgevms-v12-frost-firmware": complete firmware met de app en de App Manager,
+# die je via USB flasht.
 name: Build WHY2025 badge app
 
 on:
@@ -123,3 +125,91 @@ jobs:
         with:
           name: frost_bme690-badgehub
           path: badgehub/
+
+  # Complete BadgeVMS-firmware (zelfde versie als de web-flasher, badgevms-v12) met
+  # de FROST-app en de App Manager van BadgeHub al geinstalleerd. Eén bestand dat je
+  # via USB op adres 0x0 flasht, net als de web-flasher doet.
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5
+    env:
+      FIRMWARE_REF: badgevms-v12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: BadgeVMS-firmware ophalen
+        run: |
+          git clone --depth 1 --branch "$FIRMWARE_REF" "$BADGEVMS_REPO" /badgevms
+          git -C /badgevms log -1 --format='BadgeVMS %h %cd %s'
+
+      - name: App toevoegen aan sdk_apps
+        shell: bash
+        run: |
+          cp -r "Stap11_WHY2025_Badge/badgevms_app/$APP" "/badgevms/sdk_apps/$APP"
+          cat >> /badgevms/sdk_apps/CMakeLists.txt <<EOF
+
+          build_app($APP
+              SOURCES
+               main.c
+              LIBRARIES
+               sdl3
+          )
+          EOF
+
+      - name: Firmware bouwen
+        shell: bash
+        working-directory: /badgevms
+        run: |
+          . "$IDF_PATH/export.sh"
+          logged() {
+            # Voert een commando uit; bij een fout komen de foutregels als annotatie in de run
+            set -o pipefail
+            if ! { "$@"; } 2>&1 | tee -a /tmp/build.log; then
+              set +e +o pipefail
+              msg=$(grep -iE "error|fatal|undefined|no such|not found|failed" /tmp/build.log | tail -n 25 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+              echo "::error title=Firmware-build mislukt bij '$*' (foutregels)::${msg}"
+              tailmsg=$(tail -n 30 /tmp/build.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+              echo "::error title=Firmware-build mislukt bij '$*' (einde log)::${tailmsg}"
+              exit 1
+            fi
+          }
+          logged python -m pip install -U "idf-component-manager~=2.2"
+          logged idf.py reconfigure
+          logged idf.py "build_app_$APP"
+
+          # Apps in de interne opslag (FAT-partitie "storage") zetten via de skel-map
+          apps=flash_storage/skel/BADGEVMS/APPS
+          mkdir -p "$apps/$SLUG"
+          cp "build/app_elfs/$APP.elf" "$apps/$SLUG/$APP.elf"
+          riscv32-esp-elf-strip "$apps/$SLUG/$APP.elf"
+          cp "sdk_apps/$APP/manifest.json" "$apps/$SLUG.json"
+
+          # App Manager van BadgeHub (installeert en verwijdert later apps via WiFi)
+          hub=https://badge.why2025.org/api/v3/projects/app_manager/latest/files
+          mkdir -p "$apps/app_manager"
+          for f in app_manager.elf metadata.json version.txt; do
+            curl -fsSL -A "IoT-Workshop-CI" -o "$apps/app_manager/$f" "$hub/$f"
+          done
+          curl -fsSL -A "IoT-Workshop-CI" -o "$apps/app_manager.json" "$hub/manifest.json"
+          find "$apps" -type f -exec ls -l {} \;
+
+          logged idf.py build
+
+      - name: Eén flash-bestand maken
+        shell: bash
+        working-directory: /badgevms/build
+        run: |
+          . "$IDF_PATH/export.sh"
+          echo "flash_args:"; cat flash_args
+          grep -q storage.bin flash_args || { echo "::error title=storage.bin ontbreekt in flash_args::"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/firmware"
+          out="$GITHUB_WORKSPACE/firmware/badgevms-v12-frost.bin"
+          python -m esptool --chip esp32p4 merge_bin -o "$out" @flash_args
+          ls -l "$out"
+          sha256sum "$out" | tee "$out.sha256"
+          echo "::notice title=Firmware klaar::$(basename "$out") $(stat -c %s "$out") bytes, flash op adres 0x0"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: badgevms-v12-frost-firmware
+          path: firmware/
