@@ -1,0 +1,91 @@
+# Bouwt de native BadgeVMS-app voor de WHY2025 badge (Stap 11).
+#
+# Het resultaat is een artifact "frost_bme690-sdcard" met de map BADGEVMS die je
+# zo op de microSD-kaart van de badge kunt zetten.
+name: Build WHY2025 badge app
+
+on:
+  push:
+    paths:
+      - "Stap11_WHY2025_Badge/badgevms_app/**"
+      - ".github/workflows/build-badge-app.yml"
+  pull_request:
+    paths:
+      - "Stap11_WHY2025_Badge/badgevms_app/**"
+      - ".github/workflows/build-badge-app.yml"
+  workflow_dispatch:
+    inputs:
+      badgevms_ref:
+        description: "Branch of tag van de BadgeVMS-firmware om tegen te bouwen"
+        default: "main"
+
+env:
+  APP: frost_bme690
+  BADGEVMS_REPO: https://gitlab.com/why2025/team-badge/firmware.git
+  BADGEVMS_REF: ${{ github.event.inputs.badgevms_ref || 'main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: BadgeVMS-firmware ophalen
+        run: |
+          git clone --depth 1 --branch "$BADGEVMS_REF" "$BADGEVMS_REPO" /badgevms
+          git -C /badgevms log -1 --format='BadgeVMS %h %cd %s'
+
+      - name: App toevoegen aan sdk_apps
+        shell: bash
+        run: |
+          cp -r "Stap11_WHY2025_Badge/badgevms_app/$APP" "/badgevms/sdk_apps/$APP"
+          cat >> /badgevms/sdk_apps/CMakeLists.txt <<EOF
+
+          build_app($APP
+              SOURCES
+               main.c
+              LIBRARIES
+               sdl3
+          )
+          EOF
+
+      - name: App bouwen
+        shell: bash
+        working-directory: /badgevms
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py reconfigure
+          idf.py "build_app_$APP"
+          ls -l build/app_elfs/
+
+      - name: Ongedefinieerde symbolen tonen (moeten door BadgeVMS geleverd worden)
+        shell: bash
+        working-directory: /badgevms
+        run: |
+          . "$IDF_PATH/export.sh"
+          riscv32-esp-elf-nm -u "build/app_elfs/$APP.elf" | awk '{print $2}' | sort > /tmp/undefined.txt
+          echo "Aantal: $(wc -l < /tmp/undefined.txt)"
+          # Waarschuw voor symbolen die niet letterlijk in symbols.yml staan.
+          # (symbols.yml exporteert ook hele headers, dus dit is alleen een hint.)
+          grep -oE '^\s*-\s*[A-Za-z_][A-Za-z0-9_]*\s*$' badgevms/symbols.yml | sed -E 's/^\s*-\s*//; s/\s*$//' | sort -u > /tmp/exported.txt
+          comm -23 /tmp/undefined.txt /tmp/exported.txt > /tmp/not_listed.txt || true
+          echo "Niet letterlijk in symbols.yml (meestal libc uit een geexporteerde header):"
+          cat /tmp/not_listed.txt
+
+      - name: SD-kaart-map maken
+        shell: bash
+        working-directory: /badgevms
+        run: |
+          . "$IDF_PATH/export.sh"
+          out="$GITHUB_WORKSPACE/sdcard/BADGEVMS/APPS"
+          mkdir -p "$out/$APP"
+          cp "build/app_elfs/$APP.elf" "$out/$APP/$APP.elf"
+          riscv32-esp-elf-strip "$out/$APP/$APP.elf"
+          cp "sdk_apps/$APP/manifest.json" "$out/$APP.json"
+          find "$GITHUB_WORKSPACE/sdcard" -type f -exec ls -l {} \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frost_bme690-sdcard
+          path: sdcard/

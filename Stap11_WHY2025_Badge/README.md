@@ -5,13 +5,53 @@ Heb je een WHY2025 badge? Daar zitten al twee sensoren op, dus je hoeft niets aa
 | Sensor | Meet | Datastreams |
 |--------|------|-------------|
 | Bosch BME690 | temperatuur, luchtvochtigheid, luchtdruk, gasweerstand | 4 |
-| Bosch BMI270 | versnelling (en gyroscoop) | 3 (X, Y, Z) |
+| Bosch BMI270 | stand van de badge (0/90/180/270°) | 1 |
 
-In deze stap meld je de badge aan bij de SensorThings API 2.0-server van de workshop en stuur je de metingen ernaartoe. Het werkt net als bij de XIAO in [Stap 6](../Stap6_STAPI/README.md) en [Stap 7](../Stap7_Send/README.md). Het verschil: we programmeren de badge in **MicroPython** in plaats van met de Arduino IDE.
+In deze stap meld je de badge aan bij de SensorThings API 2.0-server van de workshop en stuur je de metingen ernaartoe. Het idee is hetzelfde als bij de XIAO in [Stap 6](../Stap6_STAPI/README.md) en [Stap 7](../Stap7_Send/README.md).
 
 Server: `https://stapi.delathouwer.me/FROST-Server/v2.0`
 
-## 1. MicroPython op de badge
+## De app: een keer installeren, daarna doet hij alles zelf
+
+In [badgevms_app/frost_bme690](badgevms_app/frost_bme690/main.c) staat een native BadgeVMS-app in C. Na het starten:
+
+1. maakt hij verbinding met de WiFi die je in de instellingen van de badge hebt ingevoerd;
+2. meldt hij zich aan bij FROST: hij zoekt de Sensor `BME-690` en een Thing `WHY2025-<MAC-adres>` en maakt ze aan als ze nog niet bestaan, met een Datastream voor temperatuur, luchtvochtigheid, luchtdruk, gasweerstand en de stand van de badge;
+3. meet hij elke minuut en post hij de waarden als Observations.
+
+Op het scherm zie je de laatste meetwaarden, de Datastream-id's en wat de app doet. Afsluiten doe je met ESC. Dezelfde meldingen verschijnen ook op de seriële poort (USB).
+
+> De BMI270 levert in BadgeVMS alleen de stand van de badge, geen versnelling. Daarom is er een Datastream "Orientation DS" (ObservedProperty Angle) in plaats van drie versnellings-Datastreams.
+
+### App downloaden
+
+De app wordt automatisch gebouwd door GitHub Actions (workflow *Build WHY2025 badge app*). Open op GitHub het tabblad **Actions**, kies de laatste geslaagde run en download het artifact **frost_bme690-sdcard**. Daarin zit de map `BADGEVMS`.
+
+Zelf bouwen kan ook, met ESP-IDF 5.5 en de [BadgeVMS-firmware](https://gitlab.com/why2025/team-badge/firmware). Kijk in [build-badge-app.yml](../.github/workflows/build-badge-app.yml) hoe dat gaat.
+
+### Installeren via een microSD-kaart
+
+1. Formatteer een microSD-kaart als FAT32.
+2. Pak het artifact uit en kopieer de map `BADGEVMS` naar de kaart. Je krijgt dan:
+   ```
+   BADGEVMS/APPS/frost_bme690.json
+   BADGEVMS/APPS/frost_bme690/frost_bme690.elf
+   ```
+3. Steek de kaart in de badge en herstart hem. De app staat nu in het menu als **FROST BME690**.
+4. Controleer dat WiFi is ingesteld in de instellingen van de badge, en start de app.
+
+### Werkt het niet?
+
+- **"BME690 NIET gevonden"** of de app start niet: je badge draait waarschijnlijk een oudere BadgeVMS-versie. Werk de firmware bij met de [web-flasher](https://why-prog.heplaphon.com/) (Chrome of Edge).
+- **"WiFi: geen verbinding"**: stel het netwerk in via de instellingen van de badge.
+- **"Aanmelden mislukt"**: kan de badge de server bereiken? Op de seriële poort zie je de foutmelding van curl.
+- **Meekijken op de seriële poort**: met bijvoorbeeld `python -m serial.tools.miniterm COM5 115200` (na `pip install pyserial`).
+
+## Alternatief: MicroPython
+
+> **Let op:** de MicroPython-app die op BadgeVMS draait, heeft (nog) geen `machine.I2C`, `network` of `requests`. Met de scripts hieronder kun je de sensoren dan niet uitlezen. Gebruik in dat geval de app hierboven. De scripts zijn bedoeld voor een MicroPython-versie die deze modules wel heeft.
+
+### 1. MicroPython op de badge
 
 Zet MicroPython op je badge. Gebruik daarvoor de [MicroPython-port voor de WHY2025 badge](https://codeberg.org/Peetz0r/micropython-why2025-badge). Kopieer daarna `main.py`, `sensors.py` en `bme690.py` naar de badge, bijvoorbeeld met `mpremote` of Thonny:
 
@@ -21,7 +61,7 @@ mpremote cp main.py sensors.py bme690.py :
 
 Vul in `main.py` je WiFi-naam en -wachtwoord in en start de badge opnieuw. Op de seriële console zie je het **MAC-adres** van de badge. Dat heb je zo nodig.
 
-## 2. Thing aanmaken met Bruno
+### 2. Thing aanmaken met Bruno
 
 Open in Bruno de collectie uit Stap 6 en kies de omgeving `IotWorkshop`. In de map **ODATA v2 > Sensing > WHY2025 Badge** staan vier requests. Voer ze op volgorde uit:
 
@@ -32,7 +72,7 @@ Open in Bruno de collectie uit Stap 6 en kies de omgeving `IotWorkshop`. In de m
 
 > Heeft iemand anders de BME-690 en BMI-270 al aangemaakt? Dan hoef je dat niet nog een keer te doen. Zoek de id's op met `GET {{Endpoint}}/Sensors` en zet ze in request 3 in plaats van `{{bme690SensorId}}` en `{{bmi270SensorId}}`.
 
-## 3. Datastream-id's invullen
+### 3. Datastream-id's invullen
 
 Zet de id's uit request 4 in `DATASTREAMS` in `main.py`:
 
@@ -52,7 +92,7 @@ Kopieer `main.py` opnieuw naar de badge. In de console zie je nu regels zoals:
 
 `201` betekent dat de meting is opgeslagen. Controleer het in Bruno met `GET {{Endpoint}}/Datastreams(101)/Observations`.
 
-## 4. De sensoren
+### 4. De sensoren
 
 **BME690**: `bme690.py` is een MicroPython-driver voor de BME690, omgezet uit de officiële [Bosch BME690 SensorAPI](https://github.com/boschsensortec/BME690_SensorAPI). Hij zoekt de sensor zelf op adres 0x76 of 0x77 en doet bij elke `read()` één meting van temperatuur (°C), luchtvochtigheid (% rH), luchtdruk (hPa) en gasweerstand (Ohm). Zolang de gas-heater nog niet stabiel is, is de gaswaarde `None` en wordt hij niet verstuurd.
 
@@ -62,7 +102,7 @@ Wordt de BME690 niet gevonden? Kijk dan met `sensors.scan_i2c()` welke adressen 
 
 **BMI270**: de versnellingssensor stuurt nog **dummywaarden** (`USE_DUMMY_MOTION = True`), net als `Dummy.h` in Stap 7. Vul `read_motion()` zelf in. Hoe je de BMI270 uitleest, wordt uitgelegd in de WHY2025-talk [Getting Started: Reading Bosch Sensor Data on the Badge with MicroPython](https://media.ccc.de/v/why2025-280-getting-started-reading-bosch-sensor-data-on-the-badge-with-micropython).
 
-## Problemen?
+### Problemen?
 
 - **Fout bij versturen**: controleer of de badge met WiFi verbonden is en of `SERVICE` klopt. Werkt HTTPS niet, kijk dan of je firmware de module `ssl` heeft.
 - **`400 Bad Request`**: het Datastream-id bestaat niet. Controleer het met request 4.
