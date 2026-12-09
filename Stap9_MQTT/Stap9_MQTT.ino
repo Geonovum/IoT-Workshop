@@ -21,6 +21,8 @@ const char* MQTT_TOPIC = "v2.0/Tasks";
 
 esp_mqtt_client_handle_t mqttClient = nullptr;
 
+#define USER_LED 15  // Built-in yellow LED on XIAO ESP32-C6
+
 // --- ESP-IDF MQTT Event Callback ---
 static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_t event_id, void* event_data) {
   esp_mqtt_event_handle_t event = (esp_mqtt_event_handle_t)event_data;
@@ -31,12 +33,12 @@ static void mqtt_event_handler(void* handler_args, esp_event_base_t base, int32_
       esp_mqtt_client_subscribe(mqttClient, MQTT_TOPIC, 0);
       Serial.print("Subscribed to: ");
       Serial.println(MQTT_TOPIC);
-      digitalWrite(LED_BUILTIN, HIGH);
+      digitalWrite(USER_LED, HIGH);
       break;
 
     case MQTT_EVENT_DISCONNECTED:
       Serial.println("MQTT disconnected, will auto-reconnect...");
-      digitalWrite(LED_BUILTIN, LOW);
+      digitalWrite(USER_LED, LOW);
       break;
 
     case MQTT_EVENT_DATA:
@@ -76,12 +78,8 @@ void setup() {
   Serial.begin(115200);
   delay(2500);
 
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, LOW);
-  delay(1000);
-  digitalWrite(LED_BUILTIN, HIGH);
-  delay(1000);
-  digitalWrite(LED_BUILTIN, LOW);
+  pinMode(USER_LED, OUTPUT);
+  digitalWrite(USER_LED, LOW);
 
   WiFi.begin(SECRET_SSID, SECRET_PASS);
   Serial.print("Connecting to Wi-Fi");

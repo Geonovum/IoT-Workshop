@@ -22,7 +22,7 @@ const char* MQTT_TOPIC = "v2.0/Tasks?$expand=TaskingCapability($expand=Thing)";
 const char* HA_URL       = "http://192.168.30.30:8123";
 
 // Adjust to match your ESP32-C3 board's LED or relay pin (GPIO 8 is onboard LED on many C3 SuperMini boards)
-const int LIGHT_PIN = 8;
+#define USER_LED 15  // Built-in yellow LED on XIAO ESP32-C6
 
 #define MY_THING_ID 1
 const int STATUS_CAPABILITY_ID = 1;  // on/off switch
@@ -237,8 +237,8 @@ void setup() {
   Serial.begin(115200);
   delay(155);
 
-  pinMode(LIGHT_PIN, OUTPUT);
-  digitalWrite(LIGHT_PIN, LOW);
+  pinMode(USER_LED, OUTPUT);
+  digitalWrite(USER_LED, LOW);
 
   WiFi.begin(SECRET_SSID, SECRET_PASS);
   Serial.print("Connecting to Wi-Fi");
