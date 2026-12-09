@@ -2,7 +2,7 @@
 #
 # Het resultaat is een artifact "frost_bme690-sdcard" met de map BADGEVMS die je
 # zo op de microSD-kaart van de badge kunt zetten, en een artifact
-# "badgevms-v12-frost-firmware": complete firmware met de app en de App Manager,
+# "badgevms-frost-firmware": complete firmware met de app en de App Manager,
 # die je via USB flasht.
 name: Build WHY2025 badge app
 
@@ -126,14 +126,14 @@ jobs:
           name: frost_bme690-badgehub
           path: badgehub/
 
-  # Complete BadgeVMS-firmware (zelfde versie als de web-flasher, badgevms-v12) met
+  # Complete BadgeVMS-firmware (main: de web-flasher-versie v12 heeft nog geen BME690-driver) met
   # de FROST-app en de App Manager van BadgeHub al geinstalleerd. Eén bestand dat je
   # via USB op adres 0x0 flasht, net als de web-flasher doet.
   firmware:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5
     env:
-      FIRMWARE_REF: badgevms-v12
+      FIRMWARE_REF: main
     steps:
       - uses: actions/checkout@v4
 
@@ -203,7 +203,7 @@ jobs:
           echo "flash_args:"; cat flash_args
           grep -q storage.bin flash_args || { echo "::error title=storage.bin ontbreekt in flash_args::"; exit 1; }
           mkdir -p "$GITHUB_WORKSPACE/firmware"
-          out="$GITHUB_WORKSPACE/firmware/badgevms-v12-frost.bin"
+          out="$GITHUB_WORKSPACE/firmware/badgevms-frost.bin"
           python -m esptool --chip esp32p4 merge_bin -o "$out" @flash_args
           ls -l "$out"
           sha256sum "$out" | tee "$out.sha256"
@@ -221,5 +221,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: badgevms-v12-frost-firmware
+          name: badgevms-frost-firmware
           path: firmware/
