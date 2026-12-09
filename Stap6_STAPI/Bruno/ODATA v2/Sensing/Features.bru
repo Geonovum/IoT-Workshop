@@ -1,0 +1,17 @@
+meta {
+  name: Features
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{Endpoint}}/Features
+  body: none
+  auth: inherit
+}
+
+docs {
+  In SensorThings 2.0 the FeatureOfInterest of version 1.1 is called a Feature. An Observation result is a value being assigned to a phenomenon. The phenomenon is a property of a feature [OGC and ISO 19156]. In the context of the Internet of Things, the Feature can be the Location of the Thing. For example, the Feature of a wifi-connected thermostat can be the living room where the thermostat is located. In the case of remote sensing, the Feature can be the geographical area or volume that is being sensed.
+
+  An Observation refers to its Feature through ProximateFeatureOfInterest. A Datastream can refer to a ProximateFeatureOfInterest and to one or more UltimateFeaturesOfInterest.
+}

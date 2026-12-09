@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Resistance DS",
         "description": "Datastream for recording Resistance",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Ohm",
-          "symbol": "Ω",
-          "definition": "https://qudt.org/vocab/unit/OHM"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Resistance",
+          "definition": "ObservedProperties(16)",
+          "uom": {
+            "code": "Ohm",
+            "label": "Ohm",
+            "symbol": "Ω",
+            "href": "https://qudt.org/vocab/unit/OHM"
+          }
         },
         "Sensor": {
-          "@iot.id": 10
-        },
-        "ObservedProperty": {
-          "@iot.id": 16
+          "id": 10
         }
       }
     ]

@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Voltage DS",
         "description": "Datastream for recording voltage",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Voltage",
-          "symbol": "U",
-          "definition": "https://qudt.org/vocab/quantitykind/Voltage"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Volt",
+          "definition": "ObservedProperties(15)",
+          "uom": {
+            "code": "V",
+            "label": "Volt",
+            "symbol": "V",
+            "href": "https://qudt.org/vocab/unit/V"
+          }
         },
         "Sensor": {
-          "@iot.id": 5
-        },
-        "ObservedProperty": {
-          "@iot.id": 15
+          "id": 5
         }
       }
     ]

@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Distance DS",
         "description": "Datastream for recording distance",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "CentiMeter",
-          "symbol": "cm",
-          "definition": "https://qudt.org/vocab/unit/M"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Distance",
+          "definition": "ObservedProperties(7)",
+          "uom": {
+            "code": "cm",
+            "label": "Centimeter",
+            "symbol": "cm",
+            "href": "https://qudt.org/vocab/unit/CentiM"
+          }
         },
         "Sensor": {
-          "@iot.id": 8
-        },
-        "ObservedProperty": {
-          "@iot.id": 7
+          "id": 8
         }
       }
     ]

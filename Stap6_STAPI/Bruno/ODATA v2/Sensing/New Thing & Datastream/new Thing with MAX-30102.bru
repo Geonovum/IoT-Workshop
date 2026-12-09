@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,33 +33,37 @@ body:json {
       {
         "name": "Heart Beat DS",
         "description": "Datastream for recording Heart Beat",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Beats per Minute",
-          "symbol": "BPM",
-          "definition": "https://qudt.org/vocab/unit/BEAT-PER-MIN"
+        "resultType": {
+          "type": "Quantity",
+          "label": "HeartRate",
+          "definition": "ObservedProperties(14)",
+          "uom": {
+            "code": "/min",
+            "label": "Beats per minute",
+            "symbol": "BPM",
+            "href": "https://qudt.org/vocab/unit/BEAT-PER-MIN"
+          }
         },
         "Sensor": {
-          "@iot.id": 6
-        },
-        "ObservedProperty": {
-          "@iot.id": 14
+          "id": 6
         }
       },
       {
         "name": "SpO2 DS",
         "description": "Datastream for recording SpO2",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "SpO2",
-          "symbol": "SpO2",
-          "definition": "https://qudt.org/vocab/unit/SpO2"
+        "resultType": {
+          "type": "Quantity",
+          "label": "SpO2",
+          "definition": "ObservedProperties(5)",
+          "uom": {
+            "code": "%",
+            "label": "Percent",
+            "symbol": "%",
+            "href": "https://qudt.org/vocab/unit/PERCENT"
+          }
         },
         "Sensor": {
-          "@iot.id": 6
-        },
-        "ObservedProperty": {
-          "@iot.id": 5
+          "id": 6
         }
       }
     ]

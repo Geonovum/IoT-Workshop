@@ -22,10 +22,13 @@ body:json {
       {
         "name": "My Living Room",
         "description": "The living room of Fraunhoferstr. 1",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
-          "coordinates": [8.4259727, 49.015308]
+          "coordinates": [
+            8.4259727,
+            49.015308
+          ]
         }
       }
     ],
@@ -33,22 +36,22 @@ body:json {
       {
         "name": "Temperature Living Room",
         "description": "The temperature in my living room",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Centigrade",
-          "symbol": "C",
-          "definition": "http://www.qudt.org/qudt/owl/1.0.0/unit/Instances.html#DegreeCentigrade"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Temperature",
+          "definition": "ObservedProperties(1)",
+          "uom": {
+            "code": "Cel",
+            "label": "Degree Celsius",
+            "symbol": "°C",
+            "href": "https://qudt.org/vocab/unit/DEG_C"
+          }
         },
         "Sensor": {
           "name": "DHT22/Temperature",
           "description": "Temperature sensor of a DHT22",
           "encodingType": "application/pdf",
           "metadata": "https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf"
-        },
-        "ObservedProperty": {
-          "name": "Temperature",
-          "definition": "http://www.qudt.org/qudt/owl/1.0.0/quantity/Instances.html#ThermodynamicTemperature",
-          "description": "The temperature."
         },
         "Observations": [
           {
@@ -80,22 +83,22 @@ body:json {
       {
         "name": "Humidity Living Room",
         "description": "The humidity in my living room",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "percentage",
-          "symbol": "%",
-          "definition": "https://en.wikipedia.org/wiki/Percentage"
+        "resultType": {
+          "type": "Quantity",
+          "label": "RelativeHumidity",
+          "definition": "ObservedProperties(2)",
+          "uom": {
+            "code": "%",
+            "label": "Percent relative humidity",
+            "symbol": "%",
+            "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+          }
         },
         "Sensor": {
           "name": "DHT22/Humidity",
           "description": "Relative humidity sensor of a DHT22",
           "encodingType": "application/pdf",
           "metadata": "https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf"
-        },
-        "ObservedProperty": {
-          "name": "Relative Humidity",
-          "definition": "https://en.wikipedia.org/wiki/Relative_humidity",
-          "description": "The relative humidity"
         },
         "Observations": [
           {
@@ -131,4 +134,10 @@ body:json {
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  Maakt in een keer een Thing met Location, twee Datastreams, twee nieuwe Sensors en een aantal Observations aan.
+  In SensorThings 2.0 verwijst een Datastream via resultType.definition naar een bestaande ObservedProperty
+  (hier Temperature = 1 en RelativeHumidity = 2).
 }

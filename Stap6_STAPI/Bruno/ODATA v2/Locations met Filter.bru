@@ -5,11 +5,11 @@ meta {
 }
 
 get {
-  url: {{Endpoint}}/Locations?$select=@iot.id,name
+  url: {{Endpoint}}/Locations?$select=id,name
   body: none
   auth: inherit
 }
 
 params:query {
-  $select: @iot.id,name
+  $select: id,name
 }

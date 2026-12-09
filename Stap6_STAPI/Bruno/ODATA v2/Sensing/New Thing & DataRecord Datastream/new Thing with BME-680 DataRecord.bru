@@ -1,0 +1,90 @@
+meta {
+  name: new Thing with BME-680 DataRecord
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{Endpoint}}/Things
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "58:8C:81:AD:2D:2C",
+    "description": "XIAO ESP32 C3",
+    "properties": {},
+    "Datastreams": [
+      {
+        "name": "Temperature, humidity, pressure and gas DS",
+        "description": "Datastream for recording temperature, humidity, pressure and gas in one observation",
+        "resultType": {
+          "type": "DataRecord",
+          "fields": [
+            {
+              "name": "temperature",
+              "type": "Quantity",
+              "label": "Temperature",
+              "definition": "ObservedProperties(1)",
+              "uom": {
+                "code": "Cel",
+                "label": "Degree Celsius",
+                "symbol": "°C",
+                "href": "https://qudt.org/vocab/unit/DEG_C"
+              }
+            },
+            {
+              "name": "humidity",
+              "type": "Quantity",
+              "label": "RelativeHumidity",
+              "definition": "ObservedProperties(2)",
+              "uom": {
+                "code": "%",
+                "label": "Percent relative humidity",
+                "symbol": "% rH",
+                "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+              }
+            },
+            {
+              "name": "pressure",
+              "type": "Quantity",
+              "label": "Pressure",
+              "definition": "ObservedProperties(4)",
+              "uom": {
+                "code": "hPa",
+                "label": "Hectopascal",
+                "symbol": "hPa",
+                "href": "https://qudt.org/vocab/unit/HectoPA"
+              }
+            },
+            {
+              "name": "gas",
+              "type": "Quantity",
+              "label": "Resistance",
+              "definition": "ObservedProperties(16)",
+              "uom": {
+                "code": "Ohm",
+                "label": "Ohm",
+                "symbol": "Ω",
+                "href": "https://qudt.org/vocab/unit/OHM"
+              }
+            }
+          ]
+        },
+        "Sensor": {
+          "id": 15
+        }
+      }
+    ]
+  }
+}
+
+docs {
+  In SensorThings 2.0 bestaat de MultiDatastream niet meer. Een Datastream met meerdere waarden per meting
+  krijgt een resultType van het type DataRecord, met een veld per waarde. Elk veld verwijst via
+  "definition" naar zijn ObservedProperty.
+
+  Een Observation stuur je dan met een result-object met de veldnamen als sleutel, zie
+  "new Observation for DataRecord Datastream".
+}

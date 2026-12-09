@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "Gas DS",
         "description": "Datastream for recording gas",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Percent",
-          "symbol": "%",
-          "definition": "https://qudt.org/vocab/unit/percent"
+        "resultType": {
+          "type": "Quantity",
+          "label": "Gas",
+          "definition": "ObservedProperties(17)",
+          "uom": {
+            "code": "%",
+            "label": "Percent",
+            "symbol": "%",
+            "href": "https://qudt.org/vocab/unit/PERCENT"
+          }
         },
         "Sensor": {
-          "@iot.id": 13
-        },
-        "ObservedProperty": {
-          "@iot.id": 17
+          "id": 13
         }
       }
     ]

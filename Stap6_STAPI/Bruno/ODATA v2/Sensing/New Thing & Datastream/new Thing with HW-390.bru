@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -31,19 +31,21 @@ body:json {
     ],
     "Datastreams": [
       {
-        "name": "Rel. Humudity DS",
-        "description": "Datastream for recording Rel. Humudity",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Percent relative humidity",
-          "symbol": "% rH",
-          "definition": "https://qudt.org/vocab/unit/PERCENT_RH"
+        "name": "Rel. Humidity DS",
+        "description": "Datastream for recording Rel. Humidity",
+        "resultType": {
+          "type": "Quantity",
+          "label": "RelativeHumidity",
+          "definition": "ObservedProperties(2)",
+          "uom": {
+            "code": "%",
+            "label": "Percent relative humidity",
+            "symbol": "% rH",
+            "href": "https://qudt.org/vocab/unit/PERCENT_RH"
+          }
         },
         "Sensor": {
-          "@iot.id": 11
-        },
-        "ObservedProperty": {
-          "@iot.id": 2
+          "id": 11
         }
       }
     ]

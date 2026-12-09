@@ -19,7 +19,7 @@ body:json {
       {
         "name": "xxx",
         "description": "yyy",
-        "encodingType": "application/vnd.geo+json",
+        "encodingType": "application/geo+json",
         "location": {
           "type": "Point",
           "coordinates": [
@@ -33,17 +33,19 @@ body:json {
       {
         "name": "State DS",
         "description": "Datastream for recording state",
-        "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
-        "unitOfMeasurement": {
-          "name": "Open Close",
-          "symbol": "NO",
-          "definition": "https://qudt.org/vocab/unit/State"
+        "resultType": {
+          "type": "Quantity",
+          "label": "State",
+          "definition": "ObservedProperties(18)",
+          "uom": {
+            "code": "1",
+            "label": "State (0 = open, 1 = closed)",
+            "symbol": "",
+            "href": "https://qudt.org/vocab/unit/UNITLESS"
+          }
         },
         "Sensor": {
-          "@iot.id": 14
-        },
-        "ObservedProperty": {
-          "@iot.id": 18
+          "id": 14
         }
       }
     ]
