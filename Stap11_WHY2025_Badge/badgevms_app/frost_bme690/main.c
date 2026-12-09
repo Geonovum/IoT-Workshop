@@ -177,8 +177,9 @@ static long http(char const *method, char const *path, char const *body) {
     curl_easy_cleanup(curl);
 
     /* Lukt HTTPS niet (certificaten), dan verder via HTTP. De workshopserver accepteert beide. */
-    if (code == -(long)CURLE_SSL_CONNECT_ERROR || code == -(long)CURLE_PEER_FAILED_VERIFICATION ||
-        code == -(long)CURLE_SSL_CACERT_BADFILE) {
+    /* curl-foutcodes voor SSL-problemen, als getal omdat de curl-headers van BadgeVMS
+     * niet alle namen kennen: 35 connect, 51/60 certificaat, 58 client cert, 77 CA-bestand */
+    if (code == -35L || code == -51L || code == -58L || code == -60L || code == -77L) {
         if (strncmp(base_url, "https://", 8) == 0) {
             snprintf(base_url, sizeof(base_url), "http://%s", FROST_HOST_PATH);
             logf_("HTTPS faalt, verder via HTTP");
@@ -449,7 +450,6 @@ int main(int argc, char *argv[]) {
     snprintf(base_url, sizeof(base_url), "https://%s", FROST_HOST_PATH);
     snprintf(thing_name, sizeof(thing_name), "WHY2025-%s", get_mac_address());
 
-    SDL_SetMainReady(); /* we gebruiken onze eigen main() */
     if (SDL_Init(SDL_INIT_VIDEO) &&
         SDL_CreateWindowAndRenderer("FROST BME690", 720, 720, 0, &window, &renderer)) {
         SDL_SetRenderScale(renderer, 2.0f, 2.0f); /* 360x360 logisch, beter leesbaar */
